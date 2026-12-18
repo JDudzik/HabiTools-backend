@@ -163,7 +163,7 @@ export const startQuestStartTimer = async ({ userId, resourceId, habiticaUserId 
     userId,
     resourceId,
     taskName: 'auto-start-quests-launch',
-    expiresAt: Date.now() + (5 * 24 * 60 * 60 * 1000), // 5 days
+    expiresAt: Date.now() + (30 * 24 * 60 * 60 * 1000), // 30 days
     isActive: true,
     immediateOnce: false,
     data: { habiticaUserId, questKey, questName, questUrl },

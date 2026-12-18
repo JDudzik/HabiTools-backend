@@ -21,8 +21,8 @@ export const autoStartQuestsCronTaskConfigs = {
 
     cleanup: (parameters, cleanupData) => {
       teardownToolResources({
-        userId: parameters.user_id,
-        resourceId: parameters.resource_id,
+        userId: parameters.userId,
+        resourceId: parameters.resourceId,
         notification: {
           slugPrefix: 'auto-start-quests',
           name: 'Auto Start Quests',
