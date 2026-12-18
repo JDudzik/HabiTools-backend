@@ -53,63 +53,45 @@ export const refreshToolInstance = async (properties) => {
   // Refresh the tool expiration metadata.
   const newExpiration = now + THIRTY_DAYS_MS;
 
-  await HabiticaTool.query()
-    .patch({
-      expires_at: newExpiration,
-      last_refreshed_at: now,
-      updated_at: now,
-    })
-    .where({ id: selectedTool.id });
+  await HabiticaTool.transaction(async (trx) => {
+    await HabiticaTool.query(trx)
+      .patch({
+        expires_at: newExpiration,
+        last_refreshed_at: now,
+        updated_at: now,
+      })
+      .where({ id: selectedTool.id });
 
+    await Webhook.query(trx)
+      .patch({ expires_at: newExpiration, updated_at: now })
+      .where({
+        resource_id: selectedTool.id,
+      })
+      .whereNull('deleted_at');
 
-  // Refresh all associated webhook expirations when active webhooks exist.
-  const webhooks = await Webhook.query()
+    await Cron.query(trx)
+      .patch({ expires_at: newExpiration, updated_at: now })
+      .where({
+        resource_id: selectedTool.id,
+      })
+      .whereNull('deleted_at');
+  });
+
+  // Keep live cron state synchronized after the database refresh commits.
+  const crons = await Cron.query()
+    .select('id')
     .where({
-      user_id: userId,
       resource_id: selectedTool.id,
     })
     .whereNull('deleted_at');
 
-  if (webhooks.length) {
-    await Webhook.query()
-      .patch({ expires_at: newExpiration, updated_at: now })
-      .whereIn('id', webhooks.map(webhook => webhook.id));
-  }
-
-
-  // Refresh all associated cron expirations and keep in-memory active cron state in sync.
-  const crons = await Cron.query()
-    .where({
-      user_id: userId,
-      resource_id: selectedTool.id,
-    })
-    .whereNull('deleted_at')
-    .where((qb) => {
-      qb.whereNull('expires_at').orWhere('expires_at', '>', now);
-    });
-
-  if (crons.length) {
-    const inactiveCronIds = [];
-
-    for (const cron of crons) {
-      const activeCron = activeCrons[cron.id];
-      if (activeCron) {
-        await activeCron.parameters.setThisCron({
-          ...activeCron.parameters,
-          expiresAt: newExpiration,
-        });
-      } else {
-        inactiveCronIds.push(cron.id);
-      }
+  crons.forEach((cron) => {
+    const activeCron = activeCrons[cron.id];
+    if (activeCron?.parameters) {
+      activeCron.parameters.expiresAt = newExpiration;
+      activeCron.parameters.updatedAt = now;
     }
-
-    // Update inactive crons in the database.
-    if (inactiveCronIds.length) {
-      await Cron.query()
-        .patch({ expires_at: newExpiration, updated_at: now })
-        .whereIn('id', inactiveCronIds);
-    }
-  }
+  });
 
   return { success: true, tool_id: selectedTool.id, expires_at: newExpiration };
 };
