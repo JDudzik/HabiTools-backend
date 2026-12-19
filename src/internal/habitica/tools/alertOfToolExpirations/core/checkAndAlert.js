@@ -1,7 +1,7 @@
 import HabiticaTool from 'knex/models/HabiticaTool';
 import { createEventMessage } from 'internal/eventMessages/core/createEventMessage';
 import { teardownToolResources } from 'internal/habitica/methods/teardownToolResources';
-import { handleQuestVotingExpirationCleanup } from 'internal/habitica/tools/questVoting/core/questVotingExpirationCleanup';
+import { handleQuestVotingCleanup } from 'internal/habitica/tools/questVoting/core/questVotingCleanup';
 
 
 const ONE_DAY = 24 * 60 * 60 * 1000; // 1 day in milliseconds
@@ -24,7 +24,7 @@ const TOOL_NOTIFICATION_METADATA = {
 
 const TOOL_EXPIRATION_HANDLERS = {
   'quest-voting': async ({ userId, resourceId }) => {
-    await handleQuestVotingExpirationCleanup({
+    await handleQuestVotingCleanup({
       userId,
       resourceId,
       fromExpiration: true,

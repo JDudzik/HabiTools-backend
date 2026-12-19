@@ -1,5 +1,5 @@
 import { runQuestVotingLifecycleCheck } from './questVotingCore';
-import { handleQuestVotingExpirationCleanup } from './questVotingExpirationCleanup';
+import { handleQuestVotingCleanup } from './questVotingCleanup';
 import { handleApiAnalytic } from 'utils';
 
 
@@ -22,10 +22,12 @@ export const questVotingWebhookTaskConfigs = {
     modify: (_parameters) => {},
 
     remove: async (parameters, cleanupData) => {
-      await handleQuestVotingExpirationCleanup({
+      if (!cleanupData?.fromExpiration) { return; }
+
+      await handleQuestVotingCleanup({
         userId: parameters?.user_id || parameters?.userId,
         resourceId: parameters?.resource_id || parameters?.resourceId,
-        fromExpiration: cleanupData?.fromExpiration,
+        fromExpiration: true,
       });
     },
   },

@@ -24,6 +24,7 @@ import { sendPartyMessage } from '../helpers/sendPartyMessage';
 const TOOL_SLUG = 'quest-voting';
 const TOOL_NAME = 'Quest Voting';
 const HOURLY_TASK_NAME = 'quest-voting-hourly-check';
+const PARTY_MEMBERSHIP_TASK_NAME = 'quest-voting-party-membership-check';
 const WEBHOOK_TASK_NAME = 'quest-voting-party-webhook';
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -98,6 +99,30 @@ const ensureLeaderAutomation = async ({
   }
 };
 
+const ensurePartyMembershipAutomation = async ({
+  toolInstance,
+  userId,
+  expiresAt,
+}) => {
+  if (!toolInstance?.id || !userId) { return; }
+
+  const existingCron = await Cron.query()
+    .where('resource_id', toolInstance.id)
+    .where('task_name', PARTY_MEMBERSHIP_TASK_NAME)
+    .whereNull('deleted_at')
+    .first();
+
+  if (!existingCron) {
+    await setCron({
+      userId,
+      resourceId: toolInstance.id,
+      taskName: PARTY_MEMBERSHIP_TASK_NAME,
+      expiresAt: expiresAt || toolInstance.expires_at,
+      data: {},
+    });
+  }
+};
+
 export const activateQuestVotingTool = async ({ _req, userId, payload }) => {
   const sanitizedPayload = sanitizeProperties(payload || {}, {
     optionalKeys: [ 'filter_categories', 'leave_one_per_quest', 'party_wide_filter', 'secure_voting' ],
@@ -157,6 +182,12 @@ export const activateQuestVotingTool = async ({ _req, userId, payload }) => {
       });
     }
 
+    await ensurePartyMembershipAutomation({
+      toolInstance,
+      userId,
+      expiresAt,
+    });
+
     await posthogCapture({
       userId,
       event: 'tool toggled',
@@ -200,6 +231,12 @@ export const activateQuestVotingTool = async ({ _req, userId, payload }) => {
         expiresAt: toolInstance.expires_at,
       });
     }
+
+    await ensurePartyMembershipAutomation({
+      toolInstance,
+      userId,
+      expiresAt: toolInstance.expires_at,
+    });
   }
 
   const updatedToolData = {

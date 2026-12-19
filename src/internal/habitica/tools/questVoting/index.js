@@ -1,5 +1,5 @@
 export * from './core/questVotingCore';
-export * from './core/questVotingExpirationCleanup';
+export * from './core/questVotingCleanup';
 export * from './core/questVotingCronTaskConfigs';
 export * from './core/questVotingWebhookTaskConfigs';
 
