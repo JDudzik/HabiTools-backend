@@ -38,7 +38,7 @@ export const startQuest = async ({
       shortMessage: 'Quests Not Pending',
       priority: 1,
     }).catch(() => {});
-    if (removeThisCron) { await removeThisCron(); }
+    if (removeThisCron) { await removeThisCron(undefined, false); }
     return { success: false };
   }
 
@@ -52,7 +52,7 @@ export const startQuest = async ({
       shortMessage: 'Wrong Quest Pending',
       priority: 1,
     }).catch(() => {});
-    if (removeThisCron) { await removeThisCron(); }
+    if (removeThisCron) { await removeThisCron(undefined, false); }
     return { success: false };
   }
 
@@ -102,7 +102,7 @@ export const startQuest = async ({
       shortMessage: 'Quests Not Pending',
       priority: 1,
     }).catch(() => {});
-    if (removeThisCron) { await removeThisCron(); }
+    if (removeThisCron) { await removeThisCron(undefined, false); }
     return { success: false };
   }
 
@@ -126,6 +126,6 @@ export const startQuest = async ({
     priority: 1,
   }).catch(() => {});
 
-  if (removeThisCron) { await removeThisCron(); }
+  if (removeThisCron) { await removeThisCron(undefined, false); }
   return { success: true };
 };

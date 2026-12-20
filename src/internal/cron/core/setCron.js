@@ -96,7 +96,7 @@ export const setCron = async (topParameters) => {
       combinedOptions?.timezone,
     ),
     options: combinedOptions,
-    removeThisCron: async cleanupData => await removeCron(uuid, parameters, cleanupData),
+    removeThisCron: async (cleanupData, runCleanup = true) => await removeCron(uuid, parameters, cleanupData, runCleanup),
     setThisCron: async newParameters => await setCron({ ...newParameters, cronId: uuid }),
   };
 
