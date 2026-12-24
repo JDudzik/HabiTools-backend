@@ -23,6 +23,7 @@ export const createAndAssignStripeCustomer = async (user_id) => {
   const stripeCustomer = await stripe.customers.create({
     name: `${ user.first_name } ${ user.last_name }`,
     email: user.email,
+    metadata: { user_id: user.id },
   });
   const patchedUser = await User.query().patchAndFetchById(user.id, { stripe_customer_id: stripeCustomer.id });
   handleApiAnalytic(undefined, 'created_stripe_customer', `${ user.email }`);

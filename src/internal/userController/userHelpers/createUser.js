@@ -89,15 +89,6 @@ export async function createUser(newUserProperties, lessRestictions, req, res) {
     return false;
   }
 
-  let stripeCustomer = undefined;
-  if (stripe) {
-    stripeCustomer = await stripe.customers.create({
-      name: `${ properties.first_name } ${ properties.last_name }`,
-      email: properties.email,
-    });
-  }
-
-  // Process the actual DB request
   const graph = {
     ...properties,
     created_at: Date.now(),
@@ -105,18 +96,30 @@ export async function createUser(newUserProperties, lessRestictions, req, res) {
       created_at: Date.now(),
       password_hash: sha512(newUserProperties.password),
     },
-    stripe_customer_id: stripeCustomer?.id || undefined,
   };
 
   return await transaction(User.knex(), (trx) => {
     return (
       User.query(trx)
-        // For security reasons, limit the relations that can be upserted.
         .allowGraph('[password]')
         .upsertGraph(graph)
     );
   })
-    .then((upsertedData) => {
+    .then(async (upsertedData) => {
+      let finalUser = upsertedData;
+
+      if (stripe) {
+        const stripeCustomer = await stripe.customers.create({
+          name: `${ properties.first_name } ${ properties.last_name }`,
+          email: properties.email,
+          metadata: { user_id: upsertedData.id },
+        });
+
+        finalUser = await User.query().patchAndFetchById(upsertedData.id, {
+          stripe_customer_id: stripeCustomer.id,
+        });
+      }
+
       // If the "groups" array is attached, add the new user to each of those groups
       if (newUserProperties.groups && Array.isArray(newUserProperties.groups)) {
         newUserProperties.groups.forEach((group) => {
@@ -125,7 +128,7 @@ export async function createUser(newUserProperties, lessRestictions, req, res) {
       }
 
       handleApiAnalytic(req, 'created_user', `${ properties.email }`);
-      return upsertedData;
+      return finalUser;
     })
     .catch((err) => {
       if (err?.name === 'UniqueViolationError' || err?.errno === 19 || err?.nativeError?.errno === 19) {

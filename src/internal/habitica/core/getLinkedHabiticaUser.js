@@ -152,7 +152,7 @@ export const getLinkedHabiticaUser = async (properties) => {
           shouldNotify: true,
           shouldNotifyHabiticaViaAdmin: true,
           priority: 3,
-        }).catch(() => {}); 
+        }).catch(() => {});
       }
       if (err.status === 'HABITICA_INVALID_CREDENTIALS') {
         await createEventMessage({
