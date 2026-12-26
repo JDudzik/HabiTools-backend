@@ -116,7 +116,6 @@ const getCleanupContent = ({ fromExpiration, reason }) => {
       userMessageText: 'Your **Quest Voting** tool was disabled because you are no longer in the party tied to this roster. You can re-enable it after joining the desired party.',
       userShortMessage: 'Quest Voting was disabled.',
       shouldNotifyHabiticaViaAdmin: true,
-      leaderPartyMessage: questVotingFailedBallotLeaderDisabledMessage,
     };
   }
 
