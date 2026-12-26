@@ -22,7 +22,11 @@ export const handleLeaderChange = async ({
     const uniqueAffectedUsers = Array.from(new Set([ originalLeaderId, ...participants.map(p => p.userId) ]));
 
     for (const userId of uniqueAffectedUsers) {
-      await disableQuestVotingTool({ userId, partyId: questVoting.party_habitica_id });
+      await disableQuestVotingTool({
+        userId,
+        partyId: questVoting.party_habitica_id,
+        shouldSendLeaderPartyMessage: false,
+      });
       await createEventMessage({
         userId,
         resourceId: questVoting.id,
@@ -57,7 +61,11 @@ export const handleLeaderChange = async ({
   const uniqueAffectedUsers = Array.from(new Set([ originalLeaderId, ...participants.map(p => p.userId) ]));
 
   for (const userId of uniqueAffectedUsers) {
-    await disableQuestVotingTool({ userId, partyId: questVoting.party_habitica_id });
+    await disableQuestVotingTool({
+      userId,
+      partyId: questVoting.party_habitica_id,
+      shouldSendLeaderPartyMessage: false,
+    });
     await createEventMessage({
       userId,
       resourceId: questVoting.id,

@@ -14,7 +14,11 @@ import {
 import { sendPartyMessage } from '../helpers/sendPartyMessage';
 
 
-export const disableQuestVotingTool = async ({ userId, partyId }) => {
+export const disableQuestVotingTool = async ({
+  userId,
+  partyId,
+  shouldSendLeaderPartyMessage = true,
+}) => {
   const linkedHabiticaUser = await getLinkedHabiticaUser({ userId, forceRefresh: false });
   if (linkedHabiticaUser?.code) { return linkedHabiticaUser; }
 
@@ -46,7 +50,7 @@ export const disableQuestVotingTool = async ({ userId, partyId }) => {
       priority: 1,
     });
 
-    if (partyQuestVoting.leader_user_id === userId) {
+    if (partyQuestVoting.leader_user_id === userId && shouldSendLeaderPartyMessage) {
       await sendPartyMessage({
         userId,
         habiticaUserId: linkedHabiticaUser.habitica_user_id,
