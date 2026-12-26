@@ -7,7 +7,7 @@ import { getLinkedHabiticaUser } from 'internal/habitica/core/getLinkedHabiticaU
 import { createEventMessage } from 'internal/eventMessages/core/createEventMessage';
 import questVotingFailedBallotLeaderExpiredMessage from 'internal/habitica/core/content/questVotingFailedBallotLeaderExpiredMessage';
 import questVotingFailedBallotLeaderDisabledMessage from 'internal/habitica/core/content/questVotingFailedBallotLeaderDisabledMessage';
-import { emitSharedEventMessage, removeParticipantFromQuestVoting } from './questVotingCore';
+import { emitSharedEventMessage, removeParticipantFromQuestVoting } from './questVotingRoster';
 import { posthogCapture } from 'utils';
 import { sendPartyMessage } from '../helpers/sendPartyMessage';
 
