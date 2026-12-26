@@ -43,7 +43,7 @@ export const handleLeaderChange = async ({
     return { questVoting, partyInfo: null };
   }
 
-  const currentPartyId = partyInfo?.partyData?.id;
+  const currentPartyId = partyInfo?.partyId || partyInfo?.partyData?._id || partyInfo?.partyData?.id || null;
   const isCorrectParty = currentPartyId === questVoting.party_habitica_id;
   const isStillLeader = partyInfo?.leaderHabiticaUserId === questVoting.leader_habitica_user_id;
 
