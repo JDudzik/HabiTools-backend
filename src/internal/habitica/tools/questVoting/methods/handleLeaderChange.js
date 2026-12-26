@@ -3,6 +3,7 @@ import { createEventMessage } from 'internal/eventMessages/core/createEventMessa
 // eslint-disable-next-line import/no-cycle
 import { disableQuestVotingTool } from './disableQuestVotingTool';
 import { handleApiAnalytic } from 'utils';
+import { handleQuestVotingCleanup } from '../core/questVotingCleanup';
 
 
 const ensureArray = value => (Array.isArray(value) ? value : []);

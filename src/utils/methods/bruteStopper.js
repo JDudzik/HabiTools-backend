@@ -1,5 +1,4 @@
 import { handleApiAnalytic } from './handleApiAnalytic';
-import { handleApiError } from './handleApiError';
 import ExpressBrute from 'express-brute';
 
 
